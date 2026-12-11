@@ -1,0 +1,116 @@
+name: corebarber
+
+x-java-service: &java-service
+  restart: on-failure
+  environment: &java-env
+    EUREKA_URL: http://discovery-server:8761/eureka
+    DB_USER: corebarber
+    DB_PASSWORD: corebarber
+    JWT_SECRET: corebarber-clave-secreta-para-firmar-jwt-2026-ds3
+    JAVA_TOOL_OPTIONS: -Duser.timezone=America/Bogota -Xms128m -Xmx384m
+  networks:
+    - corebarber-net
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: corebarber-postgres
+    environment:
+      POSTGRES_USER: corebarber
+      POSTGRES_PASSWORD: corebarber
+      POSTGRES_DB: postgres
+      TZ: America/Bogota
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U corebarber"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - corebarber-net
+
+  discovery-server:
+    <<: *java-service
+    build: ./discovery-server
+    container_name: corebarber-discovery
+    environment:
+      <<: *java-env
+      EUREKA_HOSTNAME: discovery-server
+    ports:
+      - "8761:8761"
+
+  api-gateway:
+    <<: *java-service
+    build: ./api-gateway
+    container_name: corebarber-gateway
+    ports:
+      - "${GATEWAY_PORT:-8090}:8080"
+    depends_on:
+      - discovery-server
+
+  auth-service:
+    <<: *java-service
+    build: ./auth-service
+    container_name: corebarber-auth
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  turnos-service:
+    <<: *java-service
+    build: ./turnos-service
+    container_name: corebarber-turnos
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/turnos_db
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  inventario-service:
+    <<: *java-service
+    build: ./inventario-service
+    container_name: corebarber-inventario
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/inventario_db
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    container_name: corebarber-frontend
+    restart: on-failure
+    ports:
+      - "${FRONTEND_PORT:-3001}:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - corebarber-net
+
+volumes:
+  postgres-data:
+
+networks:
+  corebarber-net:
+    driver: bridge
