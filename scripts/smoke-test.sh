@@ -135,15 +135,26 @@ FECHA="$(fecha_en 1)"
 RUTA_DISP="/api/turnos/disponibilidad?barberoId=1&fecha=$FECHA&servicioId=2"
 llamar "Disponibilidad barbero 1 el $FECHA" 200 GET "$RUTA_DISP" "$TC"
 HORAS="$(printf '%s' "$RESP" | grep -oE '"horas":\[[^]]*\]' | grep -oE '[0-9]{2}:[0-9]{2}')"
-HORA="$(printf '%s\n' "$HORAS" | tail -1)"
 printf '      Horas libres: %s\n' "$(printf '%s' "$HORAS" | tr '\n' ' ')"
-verificar 'Hay al menos una hora libre' "$([ -n "$HORA" ] && echo 1 || echo 0)"
-[ -z "$HORA" ] && { printf '%sNo hay horas libres para probar reservas.%s\n' "$ROJO" "$FIN"; exit 1; }
+verificar 'Hay al menos una hora libre' "$([ -n "$HORAS" ] && echo 1 || echo 0)"
+[ -z "$HORAS" ] && { printf '%sNo hay horas libres para probar reservas.%s\n' "$ROJO" "$FIN"; exit 1; }
 
-req POST /api/turnos "$TC" \
-    "{\"barberoId\":1,\"servicioId\":2,\"fecha\":\"$FECHA\",\"horaInicio\":\"$HORA\",\"observaciones\":\"Prueba automática\"}"
+# Se prueba desde la última hora hacia atrás: una hora libre para el barbero puede estar ocupada
+# para el cliente (409), p. ej. por turnos que dejaron ejecuciones anteriores.
+HORA=''
+for h in $(printf '%s\n' "$HORAS" | sort -r); do
+    req POST /api/turnos "$TC" \
+        "{\"barberoId\":1,\"servicioId\":2,\"fecha\":\"$FECHA\",\"horaInicio\":\"$h\",\"observaciones\":\"Prueba automática\"}"
+    HORA="$h"
+    [ "$STATUS" != "409" ] && break
+done
 esperar "Cliente reserva a las $HORA" 201
 TURNO="$(campo id)"
+if [ "$STATUS" != "201" ] || [ -z "$TURNO" ]; then
+    printf '%sNo se pudo reservar un turno; se omiten las pruebas que dependen de él.%s\n' "$ROJO" "$FIN"
+    printf '\n%s%s de %s prueba(s) fallaron.%s\n' "$ROJO" "$FALLOS" "$TOTAL" "$FIN"
+    exit 1
+fi
 printf '      Turno #%s: %s-%s\n' "$TURNO" "$(campo horaInicio)" "$(campo horaFin)"
 
 req GET "$RUTA_DISP" "$TC"

@@ -61,7 +61,23 @@ public class AuthService {
         usuario.setPassword(passwordEncoder.encode(request.password()));
         usuario.setRol(Rol.CLIENTE);
         usuario.setReferenciaId(cliente.id());
-        return respuesta(usuarioRepository.save(usuario));
+        try {
+            return respuesta(usuarioRepository.save(usuario));
+        } catch (RuntimeException e) {
+            // El cliente ya existe en otra base de datos (no hay transacción distribuida): se compensa.
+            // Ocurre, por ejemplo, si dos registros con el mismo usuario pasan a la vez la validación previa.
+            compensarCliente(cliente.id());
+            throw e;
+        }
+    }
+
+    private void compensarCliente(Long clienteId) {
+        try {
+            turnosClient.eliminarCliente(clienteId);
+        } catch (Exception e) {
+            log.error("No se pudo deshacer el cliente #{} en turnos-service tras fallar el registro; "
+                    + "queda un cliente sin usuario que debe eliminarse manualmente", clienteId, e);
+        }
     }
 
     @Transactional(readOnly = true)

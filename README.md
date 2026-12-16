@@ -122,6 +122,18 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1    # Windows (Po
 
 El script termina con código 0 si todo pasa, 1 si alguna prueba falla y 2 si el sistema no responde.
 
+### Prueba de concurrencia
+
+```bash
+./scripts/concurrency-test.sh
+```
+
+Lanza peticiones simultáneas y verifica que: (1) de varios clientes que reservan el mismo hueco de un
+barbero solo uno lo consigue, (2) un mismo cliente no obtiene turnos solapados con barberos distintos, y
+(3) varios registros con el mismo usuario crean una sola cuenta sin dejar clientes huérfanos. La agenda
+se protege con bloqueos pesimistas por fila (barbero y cliente) y el registro compensa con una
+eliminación si falla tras crear el cliente.
+
 ### Prueba del Circuit Breaker
 
 ```bash

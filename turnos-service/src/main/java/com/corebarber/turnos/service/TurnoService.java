@@ -247,6 +247,13 @@ public class TurnoService {
                     + horario.getHoraInicio() + " - " + horario.getHoraFin() + ")");
         }
 
+        // Serializa las reservas concurrentes: sin estos bloqueos, dos peticiones simultáneas pasan
+        // la comprobación de cruces a la vez y ambas guardan el turno. Siempre se bloquea primero el
+        // barbero y luego el cliente (orden fijo, así no hay interbloqueos). Se liberan al terminar
+        // la transacción, cuando el turno nuevo ya es visible para los demás.
+        barberoRepository.findByIdParaActualizar(barbero.getId());
+        clienteRepository.findByIdParaActualizar(turno.getCliente().getId());
+
         Long turnoId = turno.getId();
         boolean cruceBarbero = turnoRepository
                 .findSolapadosBarbero(barbero.getId(), fecha, inicio, fin, EstadoTurno.ACTIVOS).stream()
