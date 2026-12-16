@@ -1,0 +1,10 @@
+# Finales de línea coherentes entre Windows y Linux.
+* text=auto
+
+# Los scripts de shell deben quedar en LF también en Windows: con CRLF, bash falla ("\r: command not found").
+*.sh text eol=lf
+
+# Binarios: Git no debe convertirlos.
+*.pdf binary
+*.png binary
+*.jpg binary

@@ -367,8 +367,9 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 
+/* Los botones pasan a una segunda línea antes que salirse de la tabla; el ancho mínimo evita que se apilen de a uno. */
 td .actions {
-  flex-wrap: nowrap;
+  min-width: 14.5rem;
 }
 
 .nowrap {
@@ -413,7 +414,8 @@ textarea:focus {
   box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.2);
 }
 
-input:disabled {
+input:disabled,
+select:disabled {
   opacity: 0.6;
 }
 

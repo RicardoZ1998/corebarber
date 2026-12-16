@@ -9,6 +9,9 @@ spring:
       cache:
         ttl: 5s   # por defecto 35 s
     gateway:
+      httpclient:
+        connect-timeout: 2000   # ms: si un microservicio acaba de caer, fallar rápido en vez de esperar ~30 s
+        response-timeout: 10s
       discovery:
         locator:
           enabled: false

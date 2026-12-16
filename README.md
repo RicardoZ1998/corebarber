@@ -31,11 +31,11 @@ Proyecto final — Desarrollo de Software III.
 |---|---|---|
 | `frontend` | React + Vite servido con nginx (proxy `/api` → gateway) | 3001 |
 | `api-gateway` | Spring Cloud Gateway: enrutamiento, validación JWT, autorización por rol | 8090 |
-| `discovery-server` | Eureka (Service Discovery) | 8761 |
-| `auth-service` | Usuarios, roles, login/registro con JWT | 8081 |
-| `turnos-service` | **Servicio principal**: clientes, barberos, horarios, servicios y turnos | 8082 |
-| `inventario-service` | Productos de barbería y movimientos de stock | 8083 |
-| `postgres` | PostgreSQL 16, una base por microservicio | 5433 |
+| `discovery-server` | Eureka (Service Discovery) | 8761 (solo `127.0.0.1`) |
+| `auth-service` | Usuarios, roles, login/registro con JWT | no publicado (interno 8081) |
+| `turnos-service` | **Servicio principal**: clientes, barberos, horarios, servicios y turnos | no publicado (interno 8082) |
+| `inventario-service` | Productos de barbería y movimientos de stock | no publicado (interno 8083) |
+| `postgres` | PostgreSQL 16, una base por microservicio | 5433 (solo `127.0.0.1`) |
 
 **Patrones aplicados:** API Gateway, Service Registry (Eureka), Circuit Breaker (Resilience4j), DTO + Service + Repository, Database per Service.
 
@@ -126,7 +126,7 @@ docker run --rm -v "$PWD/turnos-service":/app -v corebarber-m2:/root/.m2 -w /app
 
 ### Prueba automática de la API
 
-Con el sistema levantado (72 comprobaciones: autenticación, seguridad por rol, reglas de agenda,
+Con el sistema levantado (79 comprobaciones: autenticación, seguridad por rol, reglas de agenda, permisos del barbero,
 comunicación con inventario, CRUD de servicios, clientes, barberos, horarios, productos y usuarios, y registro).
 
 ```bash
@@ -184,6 +184,8 @@ Cada ejecución deja datos de prueba; para restablecerlos: `docker compose down 
 - Un barbero (y un cliente) no puede tener turnos que se crucen; la hora fin se calcula con la duración del servicio.
 - Flujo de estados: `PENDIENTE → CONFIRMADO → COMPLETADO / NO_ASISTIO`, y cancelación desde estados activos.
 - El cliente solo ve y cancela sus propios turnos, con al menos 2 horas de anticipación.
+- El barbero ve toda la agenda, pero solo edita, cambia de estado y registra ventas en **sus propios** turnos;
+  puede crear turnos para cualquier barbero. Reasignar un turno a otro barbero es tarea del administrador.
 - Las ventas descuentan stock; no se permite vender sin stock suficiente.
 
 ## Desarrollo local sin Docker
