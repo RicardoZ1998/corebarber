@@ -2,18 +2,19 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { ROLES } from '../utils/format.js';
+import Icono from './Icono.jsx';
 
 const MENU = [
-  { to: '/', label: 'Inicio', icono: '🏠', roles: ['ADMIN', 'BARBERO', 'CLIENTE'], end: true },
-  { to: '/turnos', label: 'Turnos', icono: '📅', roles: ['ADMIN', 'BARBERO'] },
-  { to: '/turnos', label: 'Mis turnos', icono: '📅', roles: ['CLIENTE'] },
-  { to: '/turnos/nuevo', label: 'Reservar turno', icono: '✂️', roles: ['ADMIN', 'BARBERO', 'CLIENTE'] },
-  { to: '/clientes', label: 'Clientes', icono: '👥', roles: ['ADMIN', 'BARBERO'] },
-  { to: '/barberos', label: 'Barberos', icono: '💈', roles: ['ADMIN', 'BARBERO'] },
-  { to: '/servicios', label: 'Servicios', icono: '🧔', roles: ['ADMIN'] },
-  { to: '/inventario', label: 'Inventario', icono: '📦', roles: ['ADMIN', 'BARBERO'] },
-  { to: '/usuarios', label: 'Usuarios', icono: '🔐', roles: ['ADMIN'] },
-  { to: '/perfil', label: 'Mi perfil', icono: '👤', roles: ['CLIENTE'] },
+  { to: '/', label: 'Inicio', icono: 'home', roles: ['ADMIN', 'BARBERO', 'CLIENTE'], end: true },
+  { to: '/turnos', label: 'Turnos', icono: 'calendar_month', roles: ['ADMIN', 'BARBERO'] },
+  { to: '/turnos', label: 'Mis turnos', icono: 'calendar_month', roles: ['CLIENTE'] },
+  { to: '/turnos/nuevo', label: 'Reservar turno', icono: 'event_available', roles: ['ADMIN', 'BARBERO', 'CLIENTE'] },
+  { to: '/clientes', label: 'Clientes', icono: 'group', roles: ['ADMIN', 'BARBERO'] },
+  { to: '/barberos', label: 'Barberos', icono: 'face', roles: ['ADMIN', 'BARBERO'] },
+  { to: '/servicios', label: 'Servicios', icono: 'content_cut', roles: ['ADMIN'] },
+  { to: '/inventario', label: 'Inventario', icono: 'inventory_2', roles: ['ADMIN', 'BARBERO'] },
+  { to: '/usuarios', label: 'Usuarios', icono: 'manage_accounts', roles: ['ADMIN'] },
+  { to: '/perfil', label: 'Mi perfil', icono: 'person', roles: ['CLIENTE'] },
 ];
 
 export default function Layout() {
@@ -32,7 +33,7 @@ export default function Layout() {
     <div className="app">
       <aside className={`sidebar ${abierto ? 'open' : ''}`}>
         <div className="brand">
-          <span className="brand-logo">💈</span>
+          <span className="brand-logo"><Icono nombre="content_cut" /></span>
           <div>
             <strong>CoreBarber</strong>
             <small>Barbería masculina</small>
@@ -47,7 +48,7 @@ export default function Layout() {
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               onClick={() => setAbierto(false)}
             >
-              <span className="nav-icon">{item.icono}</span>
+              <Icono nombre={item.icono} className="nav-icon" />
               {item.label}
             </NavLink>
           ))}
@@ -57,7 +58,7 @@ export default function Layout() {
       <div className="main">
         <header className="topbar">
           <button className="btn-icon menu-toggle" onClick={() => setAbierto(!abierto)} aria-label="Menú">
-            ☰
+            <Icono nombre="menu" />
           </button>
           <div className="topbar-user">
             <div className="avatar">{usuario.username.slice(0, 1).toUpperCase()}</div>

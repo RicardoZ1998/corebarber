@@ -74,7 +74,7 @@ export default function ProductoForm() {
             </select>
           </Campo>
           <Campo label="Precio de venta (COP)" error={errores.precio}>
-            <input type="number" min={1} step={500} value={form.precio} onChange={cambiar('precio')} required />
+            <input type="number" min={1} step={1} value={form.precio} onChange={cambiar('precio')} required />
           </Campo>
           {id ? (
             <Campo label="Stock actual" ayuda="Se modifica registrando movimientos">

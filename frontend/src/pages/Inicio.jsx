@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { Cargando, EstadoBadge, PageHeader, Vacio } from '../components/ui.jsx';
 import { dinero, fecha, hora, hoyISO } from '../utils/format.js';
+import Icono from '../components/Icono.jsx';
 
 export default function Inicio() {
   const { usuario, esPersonal, esCliente, esBarbero } = useAuth();
@@ -32,11 +33,11 @@ export default function Inicio() {
   return (
     <>
       <PageHeader
-        titulo={`Hola, ${usuario.username} 👋`}
+        titulo={`Hola, ${usuario.username}`}
         subtitulo={esCliente ? 'Bienvenido a CoreBarber. Reserva tu próximo corte.' : `Resumen del día · ${fecha(hoyISO())}`}
       >
         <Link to="/turnos/nuevo" className="btn btn-primary">
-          ✂️ Reservar turno
+          <Icono nombre="event_available" /> Reservar turno
         </Link>
       </PageHeader>
 
@@ -112,7 +113,9 @@ export default function Inicio() {
 
         {esPersonal && data.bajoStock.length > 0 && (
           <section className="card">
-            <h2>⚠️ Productos por reabastecer</h2>
+            <h2 className="titulo-aviso">
+              <Icono nombre="warning" /> Productos por reabastecer
+            </h2>
             <ul className="list">
               {data.bajoStock.map((p) => (
                 <li key={p.id} className="list-item">

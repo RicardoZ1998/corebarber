@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api/client.js';
 import { Alerta, Campo, Cargando, PageHeader, Tabla, Vacio } from '../../components/ui.jsx';
 import { DIAS, hora } from '../../utils/format.js';
+import Icono from '../../components/Icono.jsx';
 
 const VACIO = { nombres: '', apellidos: '', telefono: '', email: '', especialidad: '', aniosExperiencia: '', activo: true };
 const HORARIO_VACIO = { diaSemana: 'MONDAY', horaInicio: '09:00', horaFin: '18:00' };
@@ -97,7 +98,7 @@ export default function BarberoForm() {
     <>
       <PageHeader titulo={id ? 'Editar barbero' : 'Nuevo barbero'} subtitulo="Datos del barbero y horario semanal">
         <Link to="/barberos" className="btn btn-ghost">
-          ← Volver
+          <Icono nombre="arrow_back" /> Volver
         </Link>
       </PageHeader>
 

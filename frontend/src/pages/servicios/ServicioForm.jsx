@@ -61,7 +61,7 @@ export default function ServicioForm() {
         </Campo>
         <div className="grid-2">
           <Campo label="Precio (COP)" error={errores.precio}>
-            <input type="number" min={1} step={500} value={form.precio} onChange={cambiar('precio')} required />
+            <input type="number" min={1} step={1} value={form.precio} onChange={cambiar('precio')} required />
           </Campo>
           <Campo label="Duración (minutos)" error={errores.duracionMinutos}>
             <input type="number" min={10} max={240} step={5} value={form.duracionMinutos} onChange={cambiar('duracionMinutos')} required />

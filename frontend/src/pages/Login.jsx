@@ -2,12 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { Alerta, Campo } from '../components/ui.jsx';
-
-const DEMO = [
-  { rol: 'Administrador', username: 'admin', password: 'admin123' },
-  { rol: 'Barbero', username: 'andres', password: 'barbero123' },
-  { rol: 'Cliente', username: 'santiago', password: 'cliente123' },
-];
+import Icono from '../components/Icono.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -35,7 +30,7 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-brand">
-          <span className="brand-logo big">💈</span>
+          <span className="brand-logo big"><Icono nombre="content_cut" /></span>
           <h1>CoreBarber</h1>
           <p className="muted">Gestión de turnos para barbería masculina</p>
         </div>
@@ -67,21 +62,6 @@ export default function Login() {
           ¿No tienes cuenta? <Link to="/registro">Regístrate y reserva tu turno</Link>
         </p>
 
-        <div className="demo">
-          <small className="muted">Usuarios de prueba:</small>
-          <div className="demo-list">
-            {DEMO.map((d) => (
-              <button
-                key={d.username}
-                type="button"
-                className="chip"
-                onClick={() => setForm({ username: d.username, password: d.password })}
-              >
-                {d.rol}: {d.username}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

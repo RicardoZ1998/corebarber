@@ -6,6 +6,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { Alerta, Campo, Cargando, EstadoBadge, PageHeader, Tabla, Vacio } from '../../components/ui.jsx';
 import { dinero, ESTADOS, fecha, fechaHora, hora } from '../../utils/format.js';
 import { accionesDisponibles, ACTIVOS, puedeGestionar } from './acciones.js';
+import Icono from '../../components/Icono.jsx';
 
 export default function TurnoDetalle() {
   const { id } = useParams();
@@ -65,7 +66,7 @@ export default function TurnoDetalle() {
     <>
       <PageHeader titulo={`Turno #${turno.id}`} subtitulo={`${fecha(turno.fecha)} · ${hora(turno.horaInicio)} - ${hora(turno.horaFin)}`}>
         <Link to="/turnos" className="btn btn-ghost">
-          ← Volver
+          <Icono nombre="arrow_back" /> Volver
         </Link>
         {ACTIVOS.includes(turno.estado) && (esCliente || puedeGestionar(turno, usuario)) && (
           <Link to={`/turnos/${turno.id}/editar`} className="btn btn-ghost">

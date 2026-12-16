@@ -103,11 +103,43 @@ h2 {
 }
 
 .brand-logo {
-  font-size: 1.8rem;
+  display: inline-flex;
+  padding: 0.4rem;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #111;
+  font-size: 1.5rem;
 }
 
 .brand-logo.big {
-  font-size: 3rem;
+  padding: 0.7rem;
+  border-radius: 16px;
+  font-size: 2.4rem;
+}
+
+/* Iconos Material Symbols: siguen el tamaño y color del texto. */
+.icono {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.icono svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.btn .icono,
+.btn-icon .icono,
+.alert-close .icono {
+  font-size: 1.25em;
+}
+
+.titulo-aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .nav-item {
@@ -132,8 +164,7 @@ h2 {
 }
 
 .nav-icon {
-  width: 1.4rem;
-  text-align: center;
+  font-size: 1.35rem;
 }
 
 .main {
@@ -643,21 +674,6 @@ input[type='time']::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-.chip {
-  font: inherit;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: #15161a;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.chip:hover {
-  border-color: var(--gold);
-}
-
 /* ---------- Badges / alerts ---------- */
 .badge {
   display: inline-block;
@@ -783,19 +799,6 @@ input[type='time']::-webkit-calendar-picker-indicator {
 
 .auth-brand p {
   margin: 0.25rem 0 0;
-}
-
-.demo {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.demo-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
 }
 
 /* ---------- Responsive ---------- */

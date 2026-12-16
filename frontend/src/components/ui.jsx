@@ -1,4 +1,5 @@
 import { ESTADOS } from '../utils/format.js';
+import Icono from './Icono.jsx';
 
 export function PageHeader({ titulo, subtitulo, children }) {
   return (
@@ -19,7 +20,7 @@ export function Alerta({ tipo = 'error', children, onClose }) {
       <span>{children}</span>
       {onClose && (
         <button type="button" className="alert-close" onClick={onClose} aria-label="Cerrar">
-          ×
+          <Icono nombre="close" />
         </button>
       )}
     </div>

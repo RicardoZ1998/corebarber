@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { Alerta, Badge, Campo, Cargando, PageHeader, Tabla, Vacio } from '../../components/ui.jsx';
 import { dinero, fechaHora } from '../../utils/format.js';
+import Icono from '../../components/Icono.jsx';
 
 export default function Movimientos() {
   const { id } = useParams();
@@ -45,7 +46,7 @@ export default function Movimientos() {
     <>
       <PageHeader titulo={producto.nombre} subtitulo={`Stock actual: ${producto.stock} · mínimo ${producto.stockMinimo}`}>
         <Link to="/inventario" className="btn btn-ghost">
-          ← Volver
+          <Icono nombre="arrow_back" /> Volver
         </Link>
       </PageHeader>
 

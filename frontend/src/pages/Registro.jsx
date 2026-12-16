@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { Alerta, Campo } from '../components/ui.jsx';
+import Icono from '../components/Icono.jsx';
 
 const INICIAL = { nombres: '', apellidos: '', telefono: '', email: '', username: '', password: '', confirmar: '' };
 
@@ -40,7 +41,7 @@ export default function Registro() {
     <div className="auth-page">
       <div className="auth-card wide">
         <div className="auth-brand">
-          <span className="brand-logo big">💈</span>
+          <span className="brand-logo big"><Icono nombre="content_cut" /></span>
           <h1>Crea tu cuenta</h1>
           <p className="muted">Reserva tu corte en segundos</p>
         </div>
