@@ -1,0 +1,15 @@
+# Override SOLO para desarrollo: publica los microservicios en localhost para
+# poder abrir Swagger UI o depurar sin pasar por el gateway.
+# Nunca se carga automáticamente; se usa explícitamente:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Los puertos quedan enlazados a 127.0.0.1, no son visibles desde otras máquinas.
+services:
+  auth-service:
+    ports:
+      - "127.0.0.1:8081:8081"
+  turnos-service:
+    ports:
+      - "127.0.0.1:8082:8082"
+  inventario-service:
+    ports:
+      - "127.0.0.1:8083:8083"

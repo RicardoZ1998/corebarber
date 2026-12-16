@@ -4,9 +4,11 @@ x-java-service: &java-service
   restart: on-failure
   environment: &java-env
     EUREKA_URL: http://discovery-server:8761/eureka
-    DB_USER: corebarber
-    DB_PASSWORD: corebarber
-    JWT_SECRET: corebarber-clave-secreta-para-firmar-jwt-2026-ds3
+    # Los valores reales se definen en .env (ver .env.example). Los valores por
+    # defecto son solo de desarrollo para que `docker compose up` funcione sin configuración.
+    DB_USER: ${DB_USER:-corebarber}
+    DB_PASSWORD: ${DB_PASSWORD:-corebarber}
+    JWT_SECRET: ${JWT_SECRET:-corebarber-clave-secreta-para-firmar-jwt-2026-ds3}
     JAVA_TOOL_OPTIONS: -Duser.timezone=America/Bogota -Xms128m -Xmx384m
   networks:
     - corebarber-net
@@ -16,17 +18,17 @@ services:
     image: postgres:16-alpine
     container_name: corebarber-postgres
     environment:
-      POSTGRES_USER: corebarber
-      POSTGRES_PASSWORD: corebarber
+      POSTGRES_USER: ${DB_USER:-corebarber}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-corebarber}
       POSTGRES_DB: postgres
       TZ: America/Bogota
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"   # solo accesible desde la propia máquina
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U corebarber"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -41,7 +43,7 @@ services:
       <<: *java-env
       EUREKA_HOSTNAME: discovery-server
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"   # panel de Eureka, solo local
 
   api-gateway:
     <<: *java-service
@@ -59,8 +61,6 @@ services:
     environment:
       <<: *java-env
       DB_URL: jdbc:postgresql://postgres:5432/auth_db
-    ports:
-      - "8081:8081"
     depends_on:
       postgres:
         condition: service_healthy
@@ -74,8 +74,6 @@ services:
     environment:
       <<: *java-env
       DB_URL: jdbc:postgresql://postgres:5432/turnos_db
-    ports:
-      - "8082:8082"
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,8 +87,6 @@ services:
     environment:
       <<: *java-env
       DB_URL: jdbc:postgresql://postgres:5432/inventario_db
-    ports:
-      - "8083:8083"
     depends_on:
       postgres:
         condition: service_healthy

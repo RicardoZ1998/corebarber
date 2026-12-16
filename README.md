@@ -51,21 +51,36 @@ Inventario: `producto` y `movimiento_inventario` (FK a `producto`). Auth: `usuar
 
 ## Ejecución
 
-Requisitos: Docker Desktop.
+Requisitos: Docker (Docker Desktop en Windows/macOS, Docker Engine + Compose en Linux).
 
 ```bash
-docker-compose up --build
+docker compose up --build        # en instalaciones antiguas: docker-compose up --build
 ```
 
 Luego abrir **http://localhost:3001**.
 
-Los puertos del host se pueden cambiar con variables de entorno, por ejemplo:
+### Configuración y secretos
+
+Las credenciales de la base de datos y la clave de firma de los JWT se leen de variables de entorno.
+Sin configuración se usan valores de **desarrollo** (suficiente para probar el proyecto). Para usar
+valores propios:
 
 ```bash
-GATEWAY_PORT=8080 FRONTEND_PORT=3000 docker-compose up --build
+cp .env.example .env     # editar DB_PASSWORD, JWT_SECRET y, si se desea, los puertos
+docker compose up --build
 ```
 
-Para reiniciar los datos de prueba: `docker-compose down -v`.
+`.env` está en `.gitignore`; solo se versiona `.env.example`. Los puertos del host también se
+pueden cambiar así (`GATEWAY_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`).
+
+### Seguridad de red
+
+Solo el **frontend (3001)** y el **API Gateway (8090)** están publicados para toda la red. Los
+microservicios `auth`, `turnos` e `inventario` no publican puertos: solo son alcanzables dentro de
+la red de Docker, de modo que toda petición pasa por el gateway, que valida el JWT y los roles.
+PostgreSQL (5433) y el panel de Eureka (8761) quedan enlazados a `127.0.0.1`.
+
+Para reiniciar los datos de prueba: `docker compose down -v`.
 
 ### Usuarios de prueba
 
@@ -77,18 +92,36 @@ Para reiniciar los datos de prueba: `docker-compose down -v`.
 
 ### Documentación de la API (Swagger)
 
+Como los microservicios no publican puertos, para ver Swagger se levanta el sistema con el
+override de desarrollo, que los expone solo en `127.0.0.1`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
 - Auth: http://localhost:8081/swagger-ui.html
 - Turnos: http://localhost:8082/swagger-ui.html
 - Inventario: http://localhost:8083/swagger-ui.html
-- Eureka: http://localhost:8761
+- Eureka: http://localhost:8761 (disponible siempre, solo desde la propia máquina)
+
+> Estos puertos no tienen autenticación: usar únicamente en desarrollo.
 
 ### Prueba automática de la API
 
-Con el sistema levantado:
+Con el sistema levantado (72 comprobaciones: autenticación, seguridad por rol, reglas de agenda,
+comunicación con inventario, CRUD de servicios, clientes, barberos, horarios, productos y usuarios, y registro).
+
+```bash
+./scripts/smoke-test.sh                          # Linux, macOS o Git Bash (requiere bash y curl)
+./scripts/smoke-test.sh http://localhost:8080    # otro puerto de gateway
+```
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1    # Windows (PowerShell)
 ```
+
+El script termina con código 0 si todo pasa, 1 si alguna prueba falla y 2 si el gateway no responde.
+Cada ejecución deja datos de prueba; para restablecerlos: `docker compose down -v`.
 
 ## Endpoints principales (vía gateway)
 
@@ -116,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
 ## Desarrollo local sin Docker
 
 ```bash
-docker-compose up -d postgres discovery-server
+docker compose up -d postgres discovery-server
 cd turnos-service && mvn spring-boot:run      # igual para auth, inventario y api-gateway
 cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
