@@ -14,7 +14,8 @@ import java.util.List;
 
 /**
  * Fallback del Circuit Breaker: los errores de negocio (4xx) del inventario se propagan
- * con su mensaje; las caídas o el circuito abierto se informan como servicio no disponible.
+ * con su mensaje; las caídas o el circuito abierto se informan como servicio no disponible (503),
+ * tanto al vender como al consultar las ventas de un turno.
  */
 @Slf4j
 @Component
@@ -33,8 +34,8 @@ public class InventarioClientFallbackFactory implements FallbackFactory<Inventar
 
             @Override
             public List<MovimientoDto.Response> movimientosPorTurno(Long turnoId) {
-                log.warn("Inventario no disponible al consultar ventas del turno {}: {}", turnoId, cause.toString());
-                return List.of();
+                // No se devuelve una lista vacía: "sin ventas" y "no se pudo consultar" son cosas distintas.
+                throw traducir(cause);
             }
         };
     }

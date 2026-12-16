@@ -724,6 +724,12 @@ input[type='time']::-webkit-calendar-picker-indicator {
   color: #7fd6aa;
 }
 
+.alert-warning {
+  background: rgba(224, 155, 61, 0.12);
+  border: 1px solid rgba(224, 155, 61, 0.4);
+  color: #efc283;
+}
+
 .alert-close {
   background: none;
   border: none;

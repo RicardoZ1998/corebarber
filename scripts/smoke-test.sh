@@ -6,7 +6,7 @@
 # Uso:   ./scripts/smoke-test.sh [URL_DEL_GATEWAY]        (por defecto http://localhost:8090)
 #        GATEWAY=http://localhost:8080 ./scripts/smoke-test.sh
 # Requisitos: bash y curl. Código de salida: 0 si todo pasa, 1 si alguna prueba falla,
-#             2 si el gateway no responde.
+#             2 si el sistema no responde (espera hasta ~3 minutos a que esté listo).
 #
 # Cada ejecución deja datos de prueba (un turno cancelado, un cliente nuevo, una venta de
 # producto). Para restablecer los datos iniciales: docker compose down -v && docker compose up --build
@@ -73,14 +73,27 @@ fecha_en() { date -d "+$1 day" +%F 2>/dev/null || date -v+"$1"d +%F; }
 dia_semana() { date -d "$1" +%u 2>/dev/null || date -j -f %F "$1" +%u; }
 
 # ---------------------------------------------------------------- espera inicial
+# Tras `docker compose up` los servicios tardan hasta ~30 s en verse entre sí (caché de Eureka),
+# por eso se espera a que respondan el gateway, auth, inventario y la comunicación turnos -> inventario.
 printf 'Gateway: %s\n' "$GATEWAY"
-for _ in $(seq 1 45); do
+listo=0
+for _ in $(seq 1 60); do
     req GET /api/servicios
-    [ "$STATUS" = "200" ] && break
-    sleep 2
+    if [ "$STATUS" = "200" ]; then
+        req POST /api/auth/login '' '{"username":"admin","password":"admin123"}'
+        if [ "$STATUS" = "200" ]; then
+            T_ESPERA="$(campo token)"
+            req GET /api/productos "$T_ESPERA"                # gateway -> inventario
+            if [ "$STATUS" = "200" ]; then
+                req GET /api/turnos/1/productos "$T_ESPERA"   # turnos -> inventario (Feign)
+                [ "$STATUS" = "200" ] && { listo=1; break; }
+            fi
+        fi
+    fi
+    sleep 3
 done
-if [ "$STATUS" != "200" ]; then
-    printf '%sEl gateway no responde en %s (último código: %s). ¿Está levantado el sistema?%s\n' \
+if [ "$listo" != "1" ]; then
+    printf '%sEl sistema no está listo en %s (último código: %s). ¿Está levantado?%s\n' \
         "$ROJO" "$GATEWAY" "$STATUS" "$FIN"
     exit 2
 fi
@@ -239,7 +252,12 @@ llamar 'Eliminar usuario' 204 DELETE "/api/usuarios/$ID" "$TA"
 # ---------------------------------------------------------------- registro
 seccion 'Registro de cliente (auth-service -> turnos-service)'
 CUERPO_REG="{\"username\":\"cliente$SUF\",\"password\":\"secreto1\",\"email\":\"cliente$SUF@mail.com\",\"nombres\":\"Pedro\",\"apellidos\":\"Pérez\",\"telefono\":\"3150001122\"}"
-llamar 'Registro de cliente nuevo' 201 POST /api/auth/register '' "$CUERPO_REG"
+for _ in 1 2 3 4 5 6; do   # auth -> turnos puede tardar en resolverse justo tras el arranque
+    req POST /api/auth/register '' "$CUERPO_REG"
+    [ "$STATUS" != "503" ] && break
+    sleep 5
+done
+esperar 'Registro de cliente nuevo' 201
 printf '      Usuario %s rol %s -> cliente #%s\n' "$(campo username)" "$(campo rol)" "$(campo referenciaId)"
 llamar 'Registro con email duplicado' 409 POST /api/auth/register '' \
     "{\"username\":\"otro$SUF\",\"password\":\"secreto1\",\"email\":\"cliente$SUF@mail.com\",\"nombres\":\"Pedro\",\"apellidos\":\"Pérez\",\"telefono\":\"3150001122\"}"

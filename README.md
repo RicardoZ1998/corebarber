@@ -120,7 +120,17 @@ comunicación con inventario, CRUD de servicios, clientes, barberos, horarios, p
 powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1    # Windows (PowerShell)
 ```
 
-El script termina con código 0 si todo pasa, 1 si alguna prueba falla y 2 si el gateway no responde.
+El script termina con código 0 si todo pasa, 1 si alguna prueba falla y 2 si el sistema no responde.
+
+### Prueba del Circuit Breaker
+
+```bash
+./scripts/circuit-breaker-test.sh
+```
+
+Apaga `inventario-service` con docker compose y verifica que `turnos-service` responde 503 con un
+mensaje claro (nunca una lista vacía engañosa), que tras unos fallos el circuito se abre y responde al
+instante, y que al volver inventario las ventas se reanudan. Lo reinicia al terminar. Dura ~1 minuto.
 Cada ejecución deja datos de prueba; para restablecerlos: `docker compose down -v`.
 
 ## Endpoints principales (vía gateway)

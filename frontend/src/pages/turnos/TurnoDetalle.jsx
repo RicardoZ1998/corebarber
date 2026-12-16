@@ -16,7 +16,12 @@ export default function TurnoDetalle() {
   const [venta, setVenta] = useState({ productoId: '', cantidad: 1 });
 
   const { data: turno, setData: setTurno, loading, error: errorCarga } = useApi(() => api.get(`/api/turnos/${id}`), [id]);
-  const { data: ventas, reload: recargarVentas } = useApi(() => api.get(`/api/turnos/${id}/productos`), [id]);
+  const {
+    data: ventas,
+    loading: cargandoVentas,
+    error: errorVentas,
+    reload: recargarVentas,
+  } = useApi(() => api.get(`/api/turnos/${id}/productos`), [id]);
   const { data: productos, reload: recargarProductos } = useApi(
     () => (esPersonal ? api.get('/api/productos') : Promise.resolve([])),
     [esPersonal],
@@ -106,7 +111,13 @@ export default function TurnoDetalle() {
 
         <section className="card">
           <h2>Productos vendidos</h2>
-          {!ventas?.length ? (
+          {cargandoVentas ? (
+            <Cargando />
+          ) : errorVentas ? (
+            <Alerta tipo="warning">
+              No se pudieron consultar los productos vendidos ({errorVentas}).
+            </Alerta>
+          ) : !ventas?.length ? (
             <Vacio>No se han registrado productos en este turno.</Vacio>
           ) : (
             <Tabla columnas={['Producto', 'Cant.', 'Total']}>
@@ -120,7 +131,16 @@ export default function TurnoDetalle() {
             </Tabla>
           )}
           <div className="total">
-            Total del turno: <strong className="price">{dinero(Number(turno.precio) + totalVentas)}</strong>
+            {errorVentas ? (
+              <>
+                Precio del servicio: <strong className="price">{dinero(turno.precio)}</strong>
+                <small className="muted"> (total del turno no disponible)</small>
+              </>
+            ) : (
+              <>
+                Total del turno: <strong className="price">{dinero(Number(turno.precio) + totalVentas)}</strong>
+              </>
+            )}
           </div>
 
           {puedeVender && (

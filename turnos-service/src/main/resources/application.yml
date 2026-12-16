@@ -23,6 +23,11 @@ spring:
     openfeign:
       circuitbreaker:
         enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000   # ms; menor que el time-limiter para fallar rápido
+            read-timeout: 4000
 
 resilience4j:
   circuitbreaker:
