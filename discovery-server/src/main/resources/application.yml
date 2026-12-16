@@ -13,3 +13,5 @@ eureka:
     fetch-registry: false
   server:
     enable-self-preservation: false
+    # Sin caché de solo lectura el registro se actualiza al instante (por defecto se retrasa ~30 s).
+    use-read-only-response-cache: false

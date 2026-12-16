@@ -20,6 +20,9 @@ spring:
     init:
       mode: always
   cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s   # por defecto 35 s
     openfeign:
       circuitbreaker:
         enabled: true
@@ -50,6 +53,8 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    # Convergencia rápida tras reiniciar un servicio (por defecto el registro se refresca cada 30 s).
+    registry-fetch-interval-seconds: 5
   instance:
     prefer-ip-address: true
 

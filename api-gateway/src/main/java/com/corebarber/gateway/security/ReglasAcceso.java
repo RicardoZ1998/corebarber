@@ -31,6 +31,9 @@ public class ReglasAcceso {
         if (ADMIN.equals(rol)) {
             return true;
         }
+        if (!BARBERO.equals(rol) && !CLIENTE.equals(rol)) {
+            return false; // rol desconocido o ausente: sin permisos
+        }
         boolean esGet = HttpMethod.GET.equals(metodo);
 
         if (coincide("/api/auth", path)) {

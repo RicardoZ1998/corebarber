@@ -5,12 +5,12 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { Alerta, Campo, Cargando, EstadoBadge, PageHeader, Tabla, Vacio } from '../../components/ui.jsx';
 import { dinero, ESTADOS, fecha, fechaHora, hora } from '../../utils/format.js';
-import { accionesDisponibles, ACTIVOS } from './acciones.js';
+import { accionesDisponibles, ACTIVOS, puedeGestionar } from './acciones.js';
 
 export default function TurnoDetalle() {
   const { id } = useParams();
   const location = useLocation();
-  const { esPersonal } = useAuth();
+  const { usuario, esPersonal, esCliente } = useAuth();
   const [mensaje, setMensaje] = useState(location.state?.mensaje ?? null);
   const [error, setError] = useState(null);
   const [venta, setVenta] = useState({ productoId: '', cantidad: 1 });
@@ -59,7 +59,7 @@ export default function TurnoDetalle() {
   if (!turno) return <Alerta>{errorCarga}</Alerta>;
 
   const totalVentas = (ventas ?? []).reduce((s, v) => s + Number(v.total), 0);
-  const puedeVender = esPersonal && !['CANCELADO', 'NO_ASISTIO'].includes(turno.estado);
+  const puedeVender = esPersonal && puedeGestionar(turno, usuario) && !['CANCELADO', 'NO_ASISTIO'].includes(turno.estado);
 
   return (
     <>
@@ -67,12 +67,12 @@ export default function TurnoDetalle() {
         <Link to="/turnos" className="btn btn-ghost">
           ← Volver
         </Link>
-        {ACTIVOS.includes(turno.estado) && (
+        {ACTIVOS.includes(turno.estado) && (esCliente || puedeGestionar(turno, usuario)) && (
           <Link to={`/turnos/${turno.id}/editar`} className="btn btn-ghost">
             Editar
           </Link>
         )}
-        {accionesDisponibles(turno, esPersonal).map((a) => (
+        {accionesDisponibles(turno, usuario).map((a) => (
           <button key={a.estado} className={`btn ${a.clase}`} onClick={() => cambiarEstado(a)}>
             {a.label}
           </button>

@@ -12,7 +12,15 @@ const ACCIONES_PERSONAL = {
   ],
 };
 
-export function accionesDisponibles(turno, esPersonal) {
-  if (esPersonal) return ACCIONES_PERSONAL[turno.estado] ?? [];
-  return ACTIVOS.includes(turno.estado) ? [{ estado: 'CANCELADO', label: 'Cancelar', clase: 'btn-danger-ghost' }] : [];
+/** El administrador gestiona cualquier turno; un barbero, solo los suyos; el cliente no gestiona (solo cancela). */
+export function puedeGestionar(turno, usuario) {
+  if (usuario.rol === 'ADMIN') return true;
+  return usuario.rol === 'BARBERO' && usuario.referenciaId === turno.barberoId;
+}
+
+export function accionesDisponibles(turno, usuario) {
+  if (usuario.rol === 'CLIENTE') {
+    return ACTIVOS.includes(turno.estado) ? [{ estado: 'CANCELADO', label: 'Cancelar', clase: 'btn-danger-ghost' }] : [];
+  }
+  return puedeGestionar(turno, usuario) ? (ACCIONES_PERSONAL[turno.estado] ?? []) : [];
 }

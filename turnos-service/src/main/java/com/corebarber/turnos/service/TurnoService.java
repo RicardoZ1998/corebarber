@@ -103,6 +103,10 @@ public class TurnoService {
     public TurnoDto.Response actualizar(Long id, TurnoDto.Request request, UsuarioActual usuario) {
         Turno turno = buscar(id);
         verificarPropietario(turno, usuario);
+        verificarGestion(turno, usuario);
+        if (usuario.esBarbero() && !request.barberoId().equals(usuario.referenciaId())) {
+            throw ReglaNegocioException.prohibido("Un barbero no puede reasignar sus turnos a otro barbero");
+        }
         if (!EstadoTurno.ACTIVOS.contains(turno.getEstado())) {
             throw new ReglaNegocioException("Solo se pueden modificar turnos pendientes o confirmados");
         }
@@ -117,6 +121,7 @@ public class TurnoService {
     public TurnoDto.Response cambiarEstado(Long id, EstadoTurno nuevo, UsuarioActual usuario) {
         Turno turno = buscar(id);
         verificarPropietario(turno, usuario);
+        verificarGestion(turno, usuario);
 
         if (usuario.esCliente() && nuevo != EstadoTurno.CANCELADO) {
             throw ReglaNegocioException.prohibido("Un cliente solo puede cancelar sus turnos");
@@ -190,6 +195,7 @@ public class TurnoService {
             throw ReglaNegocioException.prohibido("Solo el personal de la barbería puede registrar ventas");
         }
         Turno turno = buscar(id);
+        verificarGestion(turno, usuario);
         if (turno.getEstado() == EstadoTurno.CANCELADO || turno.getEstado() == EstadoTurno.NO_ASISTIO) {
             throw new ReglaNegocioException("No se pueden registrar ventas en un turno " + turno.getEstado());
         }
@@ -274,6 +280,16 @@ public class TurnoService {
     private void verificarPropietario(Turno turno, UsuarioActual usuario) {
         if (usuario.esCliente() && !turno.getCliente().getId().equals(referenciaCliente(usuario))) {
             throw ReglaNegocioException.prohibido("No puede acceder a turnos de otros clientes");
+        }
+    }
+
+    /**
+     * Un barbero puede consultar toda la agenda, pero solo modificar (editar, cambiar de estado,
+     * registrar ventas) los turnos que son suyos. El administrador y las llamadas internas no tienen límite.
+     */
+    private void verificarGestion(Turno turno, UsuarioActual usuario) {
+        if (usuario.esBarbero() && !turno.getBarbero().getId().equals(usuario.referenciaId())) {
+            throw ReglaNegocioException.prohibido("Solo puede modificar sus propios turnos");
         }
     }
 

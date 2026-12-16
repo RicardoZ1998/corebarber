@@ -106,6 +106,24 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 > Estos puertos no tienen autenticación: usar únicamente en desarrollo.
 
+### Pruebas unitarias (JUnit 5 + Mockito)
+
+Cada microservicio tiene sus pruebas unitarias en `src/test`: reglas de agenda, permisos por rol,
+máquina de estados, stock, compensación del registro, fallback del Circuit Breaker, JWT y
+autorización del gateway (224 pruebas en total). No necesitan base de datos ni red.
+
+```bash
+cd turnos-service && mvn test          # igual para auth-service, inventario-service y api-gateway
+```
+
+Sin Maven instalado, con Docker (desde la raíz del repositorio):
+
+```bash
+docker run --rm -v "$PWD/turnos-service":/app -v corebarber-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -B test
+```
+
+> Los `Dockerfile` compilan con `-DskipTests` para acelerar el despliegue; las pruebas se ejecutan aparte.
+
 ### Prueba automática de la API
 
 Con el sistema levantado (72 comprobaciones: autenticación, seguridad por rol, reglas de agenda,

@@ -171,6 +171,19 @@ llamar 'Cliente intenta confirmar' 403 PATCH "/api/turnos/$TURNO/estado" "$TC" '
 llamar 'Barbero confirma' 200 PATCH "/api/turnos/$TURNO/estado" "$TB" '{"estado":"CONFIRMADO"}'
 llamar 'Completar un turno futuro' 400 PATCH "/api/turnos/$TURNO/estado" "$TB" '{"estado":"COMPLETADO"}'
 
+# ---------------------------------------------------------------- permisos del barbero
+seccion 'Permisos de escritura del barbero (solo sus propios turnos)'
+# andres es el barbero 1; el turno sembrado #5 pertenece al barbero 2.
+CUERPO_EDICION="{\"barberoId\":1,\"servicioId\":2,\"fecha\":\"$FECHA\",\"horaInicio\":\"$HORA\",\"observaciones\":\"Editado por su barbero\"}"
+llamar 'Barbero consulta un turno de otro barbero (lectura abierta)' 200 GET /api/turnos/5 "$TB"
+llamar 'Barbero cambia el estado de un turno ajeno' 403 PATCH /api/turnos/5/estado "$TB" '{"estado":"CONFIRMADO"}'
+llamar 'Barbero edita un turno ajeno' 403 PUT /api/turnos/5 "$TB" "$CUERPO_EDICION"
+llamar 'Barbero registra una venta en un turno ajeno' 403 POST /api/turnos/5/productos "$TB" '{"productoId":4,"cantidad":1}'
+llamar 'Barbero reasigna su turno a otro barbero' 403 PUT "/api/turnos/$TURNO" "$TB" \
+    "{\"barberoId\":2,\"servicioId\":2,\"fecha\":\"$FECHA\",\"horaInicio\":\"$HORA\"}"
+llamar 'Barbero edita su propio turno' 200 PUT "/api/turnos/$TURNO" "$TB" "$CUERPO_EDICION"
+llamar 'Administrador edita cualquier turno' 200 PUT "/api/turnos/$TURNO" "$TA" "$CUERPO_EDICION"
+
 # ---------------------------------------------------------------- turnos -> inventario
 seccion 'Comunicación turnos -> inventario (Feign + Circuit Breaker)'
 req GET /api/productos/4 "$TA"; STOCK_ANTES="$(campo stock)"

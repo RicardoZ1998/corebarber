@@ -5,10 +5,10 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { Alerta, Cargando, EstadoBadge, PageHeader, Tabla, Vacio } from '../../components/ui.jsx';
 import { dinero, ESTADOS, fecha, hora } from '../../utils/format.js';
-import { accionesDisponibles, ACTIVOS } from './acciones.js';
+import { accionesDisponibles, ACTIVOS, puedeGestionar } from './acciones.js';
 
 export default function Turnos() {
-  const { esPersonal, esAdmin, esCliente } = useAuth();
+  const { usuario, esPersonal, esAdmin, esCliente } = useAuth();
   const [filtros, setFiltros] = useState({ fecha: '', barberoId: '', estado: '' });
   const [mensaje, setMensaje] = useState(null);
   const [error, setError] = useState(null);
@@ -127,12 +127,12 @@ export default function Turnos() {
                   <Link to={`/turnos/${t.id}`} className="btn btn-sm btn-ghost">
                     Ver
                   </Link>
-                  {ACTIVOS.includes(t.estado) && (
+                  {ACTIVOS.includes(t.estado) && (esCliente || puedeGestionar(t, usuario)) && (
                     <Link to={`/turnos/${t.id}/editar`} className="btn btn-sm btn-ghost">
                       Editar
                     </Link>
                   )}
-                  {accionesDisponibles(t, esPersonal).map((a) => (
+                  {accionesDisponibles(t, usuario).map((a) => (
                     <button key={a.estado} className={`btn btn-sm ${a.clase}`} onClick={() => cambiarEstado(t, a)}>
                       {a.label}
                     </button>

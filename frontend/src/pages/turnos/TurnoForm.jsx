@@ -10,7 +10,7 @@ export default function TurnoForm() {
   const { id } = useParams();
   const editando = Boolean(id);
   const navigate = useNavigate();
-  const { esCliente } = useAuth();
+  const { esCliente, esBarbero } = useAuth();
 
   const [form, setForm] = useState({ clienteId: '', servicioId: '', barberoId: '', fecha: hoyISO(), horaInicio: '', observaciones: '' });
   const [original, setOriginal] = useState(null);
@@ -143,7 +143,7 @@ export default function TurnoForm() {
 
         <div className="grid-2">
           <Campo label="2. Barbero">
-            <select value={form.barberoId} onChange={cambiar('barberoId')} required>
+            <select value={form.barberoId} onChange={cambiar('barberoId')} required disabled={esBarbero && editando}>
               <option value="">Seleccione un barbero</option>
               {catalogos.barberos.map((b) => (
                 <option key={b.id} value={b.id}>

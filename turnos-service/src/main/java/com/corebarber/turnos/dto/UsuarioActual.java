@@ -13,6 +13,10 @@ public record UsuarioActual(String rol, Long referenciaId) {
         return "CLIENTE".equals(rol);
     }
 
+    public boolean esBarbero() {
+        return "BARBERO".equals(rol);
+    }
+
     public boolean esAdminOInterno() {
         return rol == null || "ADMIN".equals(rol);
     }
